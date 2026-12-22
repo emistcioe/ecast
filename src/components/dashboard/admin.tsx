@@ -3327,8 +3327,8 @@ function UsersCrud({
                         <option value="President">President</option>
                         <option value="Vice President">Vice President</option>
                         <option value="Secretary">Secretary</option>
-                        <option value="Secretary/Treasurer">
-                          Secretary/Treasurer
+                        <option value="Joint Secretary">
+                          Joint Secretary
                         </option>
                         <option value="TRD Head">TRD Head</option>
                         <option value="Technical Research & Development Unit">
