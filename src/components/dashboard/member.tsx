@@ -176,7 +176,7 @@ export default function MemberDashboard() {
     "President",
     "Vice President",
     "Secretary",
-    "Secretary/Treasurer",
+    "Joint Secretary",
   ];
   const canLagApprove = lagApproverPositions.includes(
     sidebarUser?.committee_position || ""
@@ -265,30 +265,40 @@ export default function MemberDashboard() {
   useEffect(() => {
     const userStr = localStorage.getItem("user");
     const access = localStorage.getItem("access");
-    const urole = userStr ? JSON.parse(userStr)?.role : null;
+    let user: {
+      role?: string;
+      user_photo?: string;
+      committee_member_photo?: string;
+      full_name?: string;
+      username?: string;
+      committee_position?: string;
+    } | null = null;
 
-    if (!access || urole !== "MEMBER") {
+    try {
+      user = userStr ? JSON.parse(userStr) : null;
+    } catch {
+      localStorage.removeItem("user");
+      Router.replace("/login");
+      return;
+    }
+
+    if (!access || user?.role !== "MEMBER") {
       Router.replace("/login");
     } else {
       setAuthReady(true);
-      if (userStr) {
-        try {
-          const u = JSON.parse(userStr);
-          const raw = u.user_photo || u.committee_member_photo || "";
-          const avatar = raw
-            ? raw.startsWith("http")
-              ? raw
-              : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${raw}`
-            : undefined;
-          setSidebarUser({
-            name: u.full_name || u.username,
-            role: u.role,
-            committee_position: u.committee_position,
-            avatarUrl: avatar,
-          });
-          setRole(u.role || null);
-        } catch {}
-      }
+      const raw = user.user_photo || user.committee_member_photo || "";
+      const avatar = raw
+        ? raw.startsWith("http")
+          ? raw
+          : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${raw}`
+        : undefined;
+      setSidebarUser({
+        name: user.full_name || user.username || "",
+        role: user.role,
+        committee_position: user.committee_position,
+        avatarUrl: avatar,
+      });
+      setRole(user.role || null);
       // Fetch both ALL and MEMBERS notices for feed (deduped)
       const normalize = (data: any): any[] => {
         if (Array.isArray(data)) return data;
@@ -473,11 +483,14 @@ export default function MemberDashboard() {
     const formData = new FormData();
 
     // Add all the fields to FormData
-    if (data.email) formData.append("email", data.email);
-    if (data.phone_number) formData.append("phone_number", data.phone_number);
-    if (data.linkedin_url) formData.append("linkedin_url", data.linkedin_url);
-    if (data.github_url) formData.append("github_url", data.github_url);
-    if (data.alumni_workplace)
+    if (data.email !== undefined) formData.append("email", data.email);
+    if (data.phone_number !== undefined)
+      formData.append("phone_number", data.phone_number);
+    if (data.linkedin_url !== undefined)
+      formData.append("linkedin_url", data.linkedin_url);
+    if (data.github_url !== undefined)
+      formData.append("github_url", data.github_url);
+    if (data.alumni_workplace !== undefined)
       formData.append("alumni_workplace", data.alumni_workplace);
     if (data.photo) formData.append("photo", data.photo);
 

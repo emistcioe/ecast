@@ -279,7 +279,8 @@ export default function AdminDashboard() {
     if (
       cmPosition === "President" ||
       cmPosition === "Vice President" ||
-      cmPosition === "Secretary/Treasurer"
+      cmPosition === "Secretary" ||
+      cmPosition === "Joint Secretary"
     ) {
       setCmRole("ADMIN");
     } else if (cmPosition) {
@@ -2401,15 +2402,16 @@ function UsersCrud({
           President: 1,
           "Vice President": 2,
           Secretary: 3,
-          "Secretary/Treasurer": 4,
-          "Technical Research & Development Unit": 5,
-          "External Affairs": 6,
-          "Editor In Chief": 7,
-          "Graphics Designer": 8,
-          "Video Editor": 9,
-          "Content Writer": 10,
-          "Social Media Manager": 11,
-          Consultant: 12,
+          "Joint Secretary": 4,
+          "TRD Head": 5,
+          "Technical Research & Development Unit": 6,
+          "External Affairs": 7,
+          "Editor In Chief": 8,
+          "Graphics Designer": 9,
+          "Video Editor": 10,
+          "Content Writer": 11,
+          "Social Media Manager": 12,
+          Consultant: 13,
         };
 
         filteredUsers.sort((a: any, b: any) => {
@@ -3058,8 +3060,8 @@ function UsersCrud({
                         <option value="President">President</option>
                         <option value="Vice President">Vice President</option>
                         <option value="Secretary">Secretary</option>
-                        <option value="Secretary/Treasurer">
-                          Secretary/Treasurer
+                        <option value="Joint Secretary">
+                          Joint Secretary
                         </option>
                         <option value="Technical Research & Development Unit">
                           Technical Research & Development Unit
@@ -3328,6 +3330,7 @@ function UsersCrud({
                         <option value="Secretary/Treasurer">
                           Secretary/Treasurer
                         </option>
+                        <option value="TRD Head">TRD Head</option>
                         <option value="Technical Research & Development Unit">
                           Technical Research & Development Unit
                         </option>
