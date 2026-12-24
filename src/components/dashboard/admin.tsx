@@ -279,8 +279,9 @@ export default function AdminDashboard() {
     if (
       cmPosition === "President" ||
       cmPosition === "Vice President" ||
-      cmPosition === "Secretary" ||
-      cmPosition === "Joint Secretary"
+      cmPosition === "Secretary" ||     
+      cmPosition === "Joint Secretary" ||
+      cmPosition === "TRD Head"
     ) {
       setCmRole("ADMIN");
     } else if (cmPosition) {
@@ -2489,7 +2490,9 @@ function UsersCrud({
       if (
         editCommitteePos === "President" ||
         editCommitteePos === "Vice President" ||
-        editCommitteePos === "Secretary/Treasurer"
+        editCommitteePos === "Secretary" ||
+        editCommitteePos === "Joint Secretary" ||
+        editCommitteePos === "TRD Head"
       ) {
         setEditRole("ADMIN");
       } else if (editCommitteePos) {
@@ -3063,6 +3066,7 @@ function UsersCrud({
                         <option value="Joint Secretary">
                           Joint Secretary
                         </option>
+                        <option value="TRD Head">TRD Head</option>
                         <option value="Technical Research & Development Unit">
                           Technical Research & Development Unit
                         </option>
@@ -3099,8 +3103,10 @@ function UsersCrud({
                       <p className="text-xs text-gray-400 mt-1">
                         {cm.cmPosition === "President" ||
                         cm.cmPosition === "Vice President" ||
-                        cm.cmPosition === "Secretary/Treasurer"
-                          ? "President, Vice President & Secretary/Treasurer are automatically assigned ADMIN role"
+                        cm.cmPosition === "Secretary" ||
+                        cm.cmPosition === "Joint Secretary" ||
+                        cm.cmPosition === "TRD Head"
+                          ? "President, Vice President, Secretary, Joint Secretary & TRD Head are automatically assigned ADMIN role"
                           : "Other positions are assigned MEMBER role"}
                       </p>
                     </div>
@@ -3367,8 +3373,10 @@ function UsersCrud({
                       <p className="text-xs text-gray-400 mt-1">
                         {editCommitteePos === "President" ||
                         editCommitteePos === "Vice President" ||
-                        editCommitteePos === "Secretary/Treasurer"
-                          ? "President, Vice President & Secretary/Treasurer are automatically assigned ADMIN role"
+                        editCommitteePos === "Secretary" ||
+                        editCommitteePos === "Joint Secretary" ||
+                        editCommitteePos === "TRD Head"
+                          ? "President, Vice President, Secretary, Joint Secretary & TRD Head are automatically assigned ADMIN role"
                           : "Other positions are assigned MEMBER role"}
                       </p>
                     </div>
