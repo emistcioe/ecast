@@ -248,7 +248,7 @@ export default function LagLendNowPage() {
         <title>LAG Lend Now</title>
       </Head>
       <NavBar />
-      <main className="min-h-screen bg-slateq-950 text-white pt-24">
+      <main className="min-h-screen bg-slate-950 text-white pt-24">
         <section className="max-w-6xl mx-auto px-4 md:px-6 pb-16">
           {/* Header with progress */}
           <div className="flex items-end justify-between flex-wrap gap-4">
