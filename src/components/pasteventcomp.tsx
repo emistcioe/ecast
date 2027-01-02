@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Calendar, MapPin, ArrowRight } from "lucide-react";
 
 interface IPROPS {
+  slug: string;
   image: string;
   topic: string;
   date?: string;
@@ -12,6 +13,7 @@ interface IPROPS {
 }
 
 const PastEventComp: React.FC<IPROPS> = ({
+  slug,
   image,
   topic,
   date,
@@ -96,7 +98,7 @@ const PastEventComp: React.FC<IPROPS> = ({
           {/* Read More Button */}
           <div className="pt-1 mt-auto">
             <Link
-              href="/blogs"
+              href={`/events/${slug}`}
               className="group/btn flex items-center justify-center gap-2 w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold py-2.5 px-6 rounded-xl text-center transition-all duration-300 shadow-lg hover:shadow-purple-500/50 transform hover:-translate-y-0.5"
             >
               <span>Read More</span>

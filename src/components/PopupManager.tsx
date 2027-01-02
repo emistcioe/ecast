@@ -12,6 +12,9 @@ interface PopupData {
   imageUrl: string;
   description?: string;
   type: "notice" | "event";
+  postedBy?: string;
+  postedAt?: string;
+  detailsHref?: string;
 }
 
 /**
@@ -106,6 +109,8 @@ async function determinePopupContent(): Promise<PopupData | null> {
       imageUrl: event.image!,
       description: event.description,
       type: "event",
+      postedAt: event.created_at,
+      detailsHref: `/events/${event.slug || event.id}`,
     };
   }
 
@@ -118,6 +123,8 @@ async function determinePopupContent(): Promise<PopupData | null> {
       imageUrl: event.image!,
       description: event.description,
       type: "event",
+      postedAt: event.created_at,
+      detailsHref: `/events/${event.slug || event.id}`,
     };
   }
 
@@ -131,6 +138,8 @@ async function determinePopupContent(): Promise<PopupData | null> {
       imageUrl: event.image!,
       description: event.description,
       type: "event",
+      postedAt: event.created_at,
+      detailsHref: `/events/${event.slug || event.id}`,
     };
   }
 
@@ -143,6 +152,9 @@ async function determinePopupContent(): Promise<PopupData | null> {
       imageUrl: notice.flyer!,
       description: notice.content,
       type: "notice",
+      postedBy: notice.published_by_username,
+      postedAt: notice.created_at,
+      detailsHref: "/notices",
     };
   }
 
@@ -207,6 +219,9 @@ export const PopupManager: React.FC = () => {
       title={popupData.title}
       description={popupData.description}
       type={popupData.type}
+      postedBy={popupData.postedBy}
+      postedAt={popupData.postedAt}
+      detailsHref={popupData.detailsHref}
       onClose={handleClosePopup}
     />
   );

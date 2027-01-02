@@ -66,6 +66,7 @@ const OurPastEvents = () => {
             {items.map((ev) => (
               <PastEventComp
                 key={ev.slug}
+                slug={ev.slug}
                 image={ev.image}
                 topic={ev.title}
                 date={ev.date}

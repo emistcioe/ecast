@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Router from "next/router";
 import dynamic from "next/dynamic";
+import DashboardHandoff from "@/components/DashboardHandoff";
 
 // Dynamically import dashboard components
 const AdminDashboard = dynamic(() => import("../components/dashboard/admin"));
@@ -39,26 +40,54 @@ export default function MePage() {
     setLoading(false);
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-white text-xl">Loading...</div>
-      </div>
-    );
-  }
+  // Keep the handoff screen up until the dashboard has put something on the page
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (loading || !el) return;
+    if (el.childElementCount > 0) {
+      setRevealed(true);
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (el.childElementCount > 0) {
+        setRevealed(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(el, { childList: true });
+    return () => observer.disconnect();
+  }, [loading]);
 
   // Render the appropriate dashboard based on role
-  switch (role) {
-    case "ADMIN":
-      return <AdminDashboard />;
-    case "AMBASSADOR":
-      return <AmbassadorDashboard />;
-    case "ALUMNI":
-      return <AlumniDashboard />;
-    case "MEMBER":
-      return <MemberDashboard />;
-    default:
-      Router.replace("/login");
-      return null;
+  let dashboard: React.ReactNode = null;
+  if (!loading) {
+    switch (role) {
+      case "ADMIN":
+        dashboard = <AdminDashboard />;
+        break;
+      case "AMBASSADOR":
+        dashboard = <AmbassadorDashboard />;
+        break;
+      case "ALUMNI":
+        dashboard = <AlumniDashboard />;
+        break;
+      case "MEMBER":
+        dashboard = <MemberDashboard />;
+        break;
+      default:
+        Router.replace("/login");
+    }
   }
+
+  return (
+    <>
+      <div ref={contentRef} className="contents">
+        {dashboard}
+      </div>
+      <DashboardHandoff leaving={revealed} />
+    </>
+  );
 }

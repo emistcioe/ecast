@@ -1,8 +1,30 @@
 import { useState, useEffect } from "react";
 import Router, { useRouter } from "next/router";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  Lock,
+  User,
+} from "lucide-react";
 import NavBar from "@/components/nav";
 import Footer from "@/components/footar";
+import DashboardHandoff from "@/components/DashboardHandoff";
 import { useAuth } from "@/lib/hooks/auth";
+import workshopPhoto from "../../public/assets/ecast6.webp";
+
+const inputClass =
+  "block h-12 w-full rounded-lg border border-white/10 bg-white/5 pl-11 pr-4 text-base text-white outline-none transition-colors placeholder:text-slate-500 hover:border-white/20 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 sm:text-[15px]";
+
+const linkClass =
+  "rounded-sm font-medium text-indigo-300 underline-offset-4 transition-colors hover:text-indigo-200 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
@@ -11,6 +33,8 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
+  // Set once sign-in has succeeded and we are on the way to the next page
+  const [handoff, setHandoff] = useState<"dashboard" | "account" | null>(null);
   const router = useRouter();
 
   const { login } = useAuth();
@@ -54,10 +78,14 @@ const LoginPage = () => {
         };
         const token =
           typeof window !== "undefined" ? btoa(JSON.stringify(payload)) : "";
+        setHandoff("account");
         Router.push(`/account/${token}`);
         return;
       }
-      Router.push("/me");
+      // Give the handoff screen time to fade in before the dashboard replaces this page
+      setHandoff("dashboard");
+      Router.prefetch("/me");
+      setTimeout(() => Router.push("/me"), 220);
     } catch (e) {
       setError("Invalid username or password. Please try again.");
     } finally {
@@ -68,263 +96,230 @@ const LoginPage = () => {
   return (
     <>
       <NavBar />
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white flex items-center justify-center p-4 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        </div>
-
-        <div className="w-full max-w-md relative z-10">
-          <form
-            onSubmit={submit}
-            className="bg-gray-900/50 backdrop-blur-xl p-8 rounded-2xl shadow-2xl border border-gray-800/50 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700"
-          >
-            {/* Header */}
-            <div className="text-center space-y-2">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mb-4 shadow-lg shadow-blue-500/20">
-                <svg
-                  className="w-8 h-8 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
-                  />
-                </svg>
+      <main className="grid min-h-[calc(100vh-5rem)] bg-slate-950 text-white lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <section className="flex items-center justify-center px-5 py-12 sm:px-10 lg:py-16">
+          <div className="w-full max-w-[26rem]">
+            <form
+              onSubmit={submit}
+              className="rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl shadow-black/50 sm:p-8"
+            >
+              {/* Header */}
+              <div className="text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500 shadow-lg shadow-indigo-500/25">
+                  <KeyRound className="h-7 w-7 text-white" aria-hidden="true" />
+                </div>
+                <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-tight text-white">
+                  Welcome Back
+                </h1>
+                <p className="mt-2 text-sm text-slate-400">
+                  Sign in to continue to your account
+                </p>
               </div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-                Welcome Back
-              </h1>
-              <p className="text-gray-400 text-sm">
-                Sign in to continue to your account
+
+              {/* Error Message */}
+              {error && (
+                <div
+                  id="login-error"
+                  role="alert"
+                  className="mt-6 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-200"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {/* Session Expired Warning */}
+              {sessionExpired && (
+                <div
+                  role="status"
+                  className="mt-6 flex items-start gap-2.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3.5 py-3 text-sm"
+                >
+                  <AlertTriangle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-semibold text-amber-200">
+                      Session Expired
+                    </p>
+                    <p className="mt-0.5 text-amber-100/80">
+                      Your permissions have been updated. Please log in again.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Username Input */}
+              <div className="mt-6">
+                <label
+                  htmlFor="login-username"
+                  className="mb-2 block text-sm font-medium text-slate-300"
+                >
+                  Username
+                </label>
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="login-username"
+                    name="username"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    className={inputClass}
+                    placeholder="Enter your username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    aria-describedby={error ? "login-error" : undefined}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Password Input */}
+              <div className="mt-5">
+                <label
+                  htmlFor="login-password"
+                  className="mb-2 block text-sm font-medium text-slate-300"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="login-password"
+                    name="password"
+                    autoComplete="current-password"
+                    className={`${inputClass} pr-12`}
+                    placeholder="Enter your password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    aria-describedby={error ? "login-error" : undefined}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-slate-400 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-5 w-5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Forgot Password Link */}
+              <div className="mt-4 flex justify-end text-sm">
+                <Link href="/reset-password" className={linkClass}>
+                  Forgot password?
+                </Link>
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={isLoading || !!handoff}
+                className={`mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 text-base font-semibold text-white shadow-lg shadow-indigo-500/20 transition-colors hover:bg-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed ${
+                  handoff ? "" : "disabled:opacity-60"
+                }`}
+              >
+                {handoff ? (
+                  <>
+                    <Check className="h-5 w-5" aria-hidden="true" />
+                    <span>Signed in</span>
+                  </>
+                ) : isLoading ? (
+                  <>
+                    <Loader2
+                      className="h-5 w-5 animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>Signing in...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <p className="mt-6 text-center text-sm text-slate-400">
+              Not part of ECAST yet?{" "}
+              <Link href="/join-us/members" className={linkClass}>
+                Join as a member
+              </Link>{" "}
+              or{" "}
+              <Link href="/join-us/ambassadors" className={linkClass}>
+                become an ambassador
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
+
+        <aside className="relative hidden overflow-hidden border-l border-white/10 lg:block">
+          <Image
+            src={workshopPhoto}
+            alt="Students with laptops watching two presenters explain a Linux terminal on a large screen"
+            fill
+            placeholder="blur"
+            sizes="(min-width: 1024px) 55vw, 0px"
+            className="object-cover saturate-[.85]"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-950/20"
+            aria-hidden="true"
+          />
+          <div className="absolute inset-x-0 bottom-0 px-10 pb-10 xl:px-14 xl:pb-14">
+            <div className="-ml-10 flex items-center gap-3 xl:-ml-14">
+              <span
+                className="h-px w-10 bg-white/50 xl:w-14"
+                aria-hidden="true"
+              />
+              <span
+                className="h-2 w-2 rounded-full border border-white/70"
+                aria-hidden="true"
+              />
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-gray-200">
+                Estd 2016 · Thapathali Campus
               </p>
             </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
-                <svg
-                  className="w-5 h-5 flex-shrink-0"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <span className="text-sm">{error}</span>
-              </div>
-            )}
-
-            {/* Session Expired Warning */}
-            {sessionExpired && (
-              <div className="bg-yellow-500/10 border border-yellow-500/50 text-yellow-400 px-4 py-3 rounded-lg flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
-                <svg
-                  className="w-5 h-5 flex-shrink-0"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <div className="text-sm">
-                  <p className="font-semibold">Session Expired</p>
-                  <p className="text-yellow-400/80">
-                    Your permissions have been updated. Please log in again.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Username Input */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300 block">
-                Username
-              </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg
-                    className="w-5 h-5 text-gray-400 group-focus-within:text-blue-400 transition-colors"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                    />
-                  </svg>
-                </div>
-                <input
-                  className="w-full pl-12 pr-4 py-3 rounded-xl bg-gray-800/50 border border-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none text-white placeholder-gray-500"
-                  placeholder="Enter your username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Password Input */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300 block">
-                Password
-              </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg
-                    className="w-5 h-5 text-gray-400 group-focus-within:text-blue-400 transition-colors"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    />
-                  </svg>
-                </div>
-                <input
-                  className="w-full pl-12 pr-12 py-3 rounded-xl bg-gray-800/50 border border-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none text-white placeholder-gray-500"
-                  placeholder="Enter your password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-300 transition-colors"
-                >
-                  {showPassword ? (
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-                      />
-                    </svg>
-                  ) : (
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                      />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {isLoading ? (
-                <>
-                  <svg
-                    className="animate-spin h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    ></path>
-                  </svg>
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign In</span>
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    />
-                  </svg>
-                </>
-              )}
-            </button>
-
-            {/* Forgot Password Link */}
-            <div className="text-center">
-              <a
-                href="/reset-password"
-                className="text-sm text-blue-400 hover:text-blue-300 transition-colors inline-flex items-center gap-1 group"
-              >
-                <span>Forgot your password?</span>
-                <svg
-                  className="w-4 h-4 group-hover:translate-x-1 transition-transform"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </a>
-            </div>
-          </form>
-        </div>
-      </div>
+            <p className="mt-5 max-w-lg text-3xl font-medium leading-tight text-gray-400 xl:text-4xl xl:leading-tight">
+              <span className="sr-only">
+                Electronics and Computer Community Amidst Students, Thapathali
+              </span>
+              <span aria-hidden="true">
+                <b className="font-bold text-white">E</b>lectronics and{" "}
+                <b className="font-bold text-white">C</b>omputer Community{" "}
+                <b className="font-bold text-white">A</b>midst{" "}
+                <b className="font-bold text-white">S</b>tudents,{" "}
+                <b className="font-bold text-white">T</b>hapathali
+              </span>
+            </p>
+            <p className="mt-5 text-sm text-gray-400">
+              From an ECAST Linux workshop.
+            </p>
+          </div>
+        </aside>
+      </main>
       <Footer />
+      {handoff === "dashboard" && <DashboardHandoff entering />}
     </>
   );
 };
