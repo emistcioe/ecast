@@ -1,7 +1,45 @@
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  Lock,
+} from "lucide-react";
 import NavBar from "@/components/nav";
 import Footer from "@/components/footar";
+import workshopPhoto from "../../../public/assets/ecast6.webp";
+
+// Same form styles as the login page
+const inputClass =
+  "block h-12 w-full rounded-lg border border-white/10 bg-white/5 pl-11 pr-4 text-base text-white outline-none transition-colors placeholder:text-slate-500 hover:border-white/20 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 sm:text-[15px]";
+
+const linkClass =
+  "rounded-sm font-medium text-indigo-300 underline-offset-4 transition-colors hover:text-indigo-200 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400";
+
+const labelClass = "mb-2 block text-sm font-medium text-slate-300";
+
+const fieldIconClass =
+  "pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400";
+
+const toggleClass =
+  "absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-slate-400 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400";
+
+const buttonClass =
+  "mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 text-base font-semibold text-white shadow-lg shadow-indigo-500/20 transition-colors hover:bg-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60";
+
+const errorClass =
+  "mt-6 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-200";
+
+const successClass =
+  "mt-6 flex items-start gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3 text-sm text-emerald-200";
 
 type JwtClaims = {
   sub?: number | string;
@@ -119,368 +157,236 @@ export default function ResetPasswordTokenPage() {
   return (
     <>
       <NavBar />
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white flex items-center justify-center p-4 relative overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        </div>
-
-        <div className="w-full max-w-md relative z-10">
-          <div className="bg-gray-900/50 backdrop-blur-xl p-8 rounded-2xl shadow-2xl border border-gray-800/50 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <div className="text-center space-y-2">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl mb-4 shadow-lg shadow-purple-500/20">
-                <svg
-                  className="w-8 h-8 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                  />
-                </svg>
+      <main className="grid min-h-[calc(100vh-5rem)] bg-slate-950 text-white lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <section className="flex items-center justify-center px-5 py-12 sm:px-10 lg:py-16">
+          <div className="w-full max-w-[26rem]">
+            <div className="rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl shadow-black/50 sm:p-8">
+              <div className="text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500 shadow-lg shadow-indigo-500/25">
+                  <KeyRound className="h-7 w-7 text-white" aria-hidden="true" />
+                </div>
+                <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-tight text-white">
+                  Set a new password
+                </h1>
+                <p className="mt-2 text-sm text-slate-400">
+                  Resetting password for{" "}
+                  <span className="font-semibold text-slate-200">
+                    {displayName}
+                  </span>
+                </p>
               </div>
+
               {/* Avatar */}
-              <div className="flex items-center justify-center gap-3">
+              <div className="mt-6 flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3.5 py-3">
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
                     alt="avatar"
-                    className="w-12 h-12 rounded-full object-cover border border-gray-700"
+                    className="h-10 w-10 shrink-0 rounded-full border border-white/10 object-cover"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center text-lg font-semibold">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-sm font-semibold text-indigo-200">
                     {(displayName || "U").charAt(0).toUpperCase()}
                   </div>
                 )}
+                <div className="min-w-0 space-y-0.5 text-xs text-slate-400">
+                  {claims?.email && (
+                    <p className="truncate">Email: {claims.email}</p>
+                  )}
+                  {claims?.exp && (
+                    <p>
+                      Expires {isExpired ? "now" : `in ${expiresIn}`}{" "}
+                      {expText ? `(${expText})` : ""}
+                    </p>
+                  )}
+                </div>
               </div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">
-                Set a new password
-              </h1>
-              <p className="text-gray-400 text-sm">
-                Resetting password for{" "}
-                <span className="text-gray-200 font-semibold">
-                  {displayName}
-                </span>
-              </p>
-              {claims?.email && (
-                <p className="text-xs text-gray-400">Email: {claims.email}</p>
-              )}
-              {claims?.exp && (
-                <p className="text-xs text-gray-400">
-                  Expires {isExpired ? "now" : `in ${expiresIn}`}{" "}
-                  {expText ? `(${expText})` : ""}
-                </p>
-              )}
+
               {isExpired && (
-                <div className="mt-2 bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-2 rounded-lg inline-flex items-center gap-2">
-                  <svg
-                    className="w-4 h-4"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.257 3.099C8.734 2.42 9.344 2 10 2c.656 0 1.266.42 1.743 1.099l6 8.5A2 2 0 0115.999 14H4.001a2 2 0 01-1.744-2.401l6-8.5z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  This link has expired. Request a new one.
+                <div className={errorClass}>
+                  <AlertTriangle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>This link has expired. Request a new one.</span>
                 </div>
               )}
-            </div>
 
-            {message && (
-              <div className="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-lg flex items-center gap-3">
-                <svg
-                  className="w-5 h-5 flex-shrink-0"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                    clipRule="evenodd"
+              {message && (
+                <div className={successClass}>
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
                   />
-                </svg>
-                <span className="text-sm">{message}</span>
-              </div>
-            )}
-            {error && (
-              <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg flex items-center gap-3">
-                <svg
-                  className="w-5 h-5 flex-shrink-0"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <span className="text-sm">{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={confirmReset} className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-300 block">
-                  New Password
-                </label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg
-                      className="w-5 h-5 text-gray-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                      />
-                    </svg>
-                  </div>
-                  <input
-                    className="w-full pl-12 pr-12 py-3 rounded-xl bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all outline-none text-white placeholder-gray-500"
-                    placeholder="Enter your new password"
-                    type={showNewPassword ? "text" : "password"}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-300 transition-colors"
-                  >
-                    {showNewPassword ? (
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-                        />
-                      </svg>
-                    ) : (
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                        />
-                      </svg>
-                    )}
-                  </button>
+                  <span>{message}</span>
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-300 block">
-                  Confirm Password
-                </label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg
-                      className="w-5 h-5 text-gray-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                      />
-                    </svg>
-                  </div>
-                  <input
-                    className="w-full pl-12 pr-12 py-3 rounded-xl bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all outline-none text-white placeholder-gray-500"
-                    placeholder="Confirm your new password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
+              )}
+              {error && (
+                <div className={errorClass}>
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-300 transition-colors"
-                  >
-                    {showConfirmPassword ? (
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-                        />
-                      </svg>
-                    ) : (
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                        />
-                      </svg>
-                    )}
-                  </button>
+                  <span>{error}</span>
                 </div>
-                {confirmPassword && newPassword !== confirmPassword && (
-                  <p className="text-xs text-red-400 flex items-center gap-1">
-                    <svg
-                      className="w-4 h-4"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    Passwords do not match
-                  </p>
-                )}
-                {confirmPassword && newPassword === confirmPassword && (
-                  <p className="text-xs text-green-400 flex items-center gap-1">
-                    <svg
-                      className="w-4 h-4"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    Passwords match
-                  </p>
-                )}
-              </div>
+              )}
 
-              <button
-                type="submit"
-                disabled={
-                  isLoading ||
-                  !newPassword ||
-                  newPassword !== confirmPassword ||
-                  isExpired
-                }
-                className="w-full bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              >
-                {isLoading ? (
-                  <>
-                    <svg
-                      className="animate-spin h-5 w-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
+              <form onSubmit={confirmReset}>
+                <div className="mt-6">
+                  <label className={labelClass}>New Password</label>
+                  <div className="relative">
+                    <Lock className={fieldIconClass} aria-hidden="true" />
+                    <input
+                      className={`${inputClass} pr-12`}
+                      placeholder="Enter your new password"
+                      type={showNewPassword ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      aria-label={
+                        showNewPassword ? "Hide password" : "Show password"
+                      }
+                      className={toggleClass}
                     >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                    <span>Resetting Password...</span>
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    <span>Reset Password</span>
-                  </>
-                )}
-              </button>
-            </form>
+                      {showNewPassword ? (
+                        <EyeOff className="h-5 w-5" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-5 w-5" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
 
-            <div className="text-center pt-2">
-              <a
-                href="/login"
-                className="text-sm text-blue-400 hover:text-blue-300 transition-colors inline-flex items-center gap-1 group"
-              >
-                <svg
-                  className="w-4 h-4 group-hover:-translate-x-1 transition-transform"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+                <div className="mt-5">
+                  <label className={labelClass}>Confirm Password</label>
+                  <div className="relative">
+                    <Lock className={fieldIconClass} aria-hidden="true" />
+                    <input
+                      className={`${inputClass} pr-12`}
+                      placeholder="Confirm your new password"
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
+                      aria-label={
+                        showConfirmPassword ? "Hide password" : "Show password"
+                      }
+                      className={toggleClass}
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff className="h-5 w-5" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-5 w-5" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                  {confirmPassword && newPassword !== confirmPassword && (
+                    <p className="mt-2 text-xs text-red-300">
+                      Passwords do not match
+                    </p>
+                  )}
+                  {confirmPassword && newPassword === confirmPassword && (
+                    <p className="mt-2 text-xs text-emerald-300">
+                      Passwords match
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={
+                    isLoading ||
+                    !newPassword ||
+                    newPassword !== confirmPassword ||
+                    isExpired
+                  }
+                  className={buttonClass}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>
-                <span>Back to login</span>
-              </a>
+                  {isLoading ? (
+                    <>
+                      <Loader2
+                        className="h-5 w-5 animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Resetting Password...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Reset Password</span>
+                      <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              <div className="mt-6 text-center text-sm">
+                <a
+                  href="/login"
+                  className={`inline-flex items-center gap-1.5 ${linkClass}`}
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Back to login</span>
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
+
+        <aside className="relative hidden overflow-hidden border-l border-white/10 lg:block">
+          <Image
+            src={workshopPhoto}
+            alt="Students with laptops watching two presenters explain a Linux terminal on a large screen"
+            fill
+            placeholder="blur"
+            sizes="(min-width: 1024px) 55vw, 0px"
+            className="object-cover saturate-[.85]"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-950/20"
+            aria-hidden="true"
+          />
+          <div className="absolute inset-x-0 bottom-0 px-10 pb-10 xl:px-14 xl:pb-14">
+            <div className="-ml-10 flex items-center gap-3 xl:-ml-14">
+              <span
+                className="h-px w-10 bg-white/50 xl:w-14"
+                aria-hidden="true"
+              />
+              <span
+                className="h-2 w-2 rounded-full border border-white/70"
+                aria-hidden="true"
+              />
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-gray-200">
+                Estd 2016 · Thapathali Campus
+              </p>
+            </div>
+            <p className="mt-5 max-w-lg text-3xl font-medium leading-tight text-gray-400 xl:text-4xl xl:leading-tight">
+              <span className="sr-only">
+                Electronics and Computer Community Amidst Students, Thapathali
+              </span>
+              <span aria-hidden="true">
+                <b className="font-bold text-white">E</b>lectronics and{" "}
+                <b className="font-bold text-white">C</b>omputer Community{" "}
+                <b className="font-bold text-white">A</b>midst{" "}
+                <b className="font-bold text-white">S</b>tudents,{" "}
+                <b className="font-bold text-white">T</b>hapathali
+              </span>
+            </p>
+            <p className="mt-5 text-sm text-gray-400">
+              From an ECAST Linux workshop.
+            </p>
+          </div>
+        </aside>
+      </main>
       <Footer />
     </>
   );
